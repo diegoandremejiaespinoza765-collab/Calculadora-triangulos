@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Triángulos</title>
+  <style>
+    :root{
+      --bg: #0f172a;          /* slate-900 */
+      --panel: #111827;       /* gray-900 */
+      --muted: #9ca3af;       /* gray-400 */
+      --text: #e5e7eb;        /* gray-200 */
+      --accent: #06b6d4;      /* cyan-500 */
+      --accent-2: #22c55e;    /* green-500 */
+      --warn: #f59e0b;        /* amber-500 */
+      --danger: #ef4444;      /* red-500 */
+      --card: #1f2937;        /* gray-800 */
+      --border: #374151;      /* gray-700 */
+      --shadow: 0 8px 24px rgba(0,0,0,.35);
+      --radius: 14px;
+    }
+    *{ box-sizing:border-box }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Ubuntu, Cantarell, Noto Sans, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, #0b1228 0%, var(--bg) 35%, #0b1228 100%);
+      color: var(--text);
+    }
+    header{
+      padding: 28px 20px 10px;
+      display:flex; align-items:center; gap:16px; justify-content:center; flex-wrap:wrap;
+    }
+    .logo{
+      width:54px; height:54px; border-radius:50%; display:grid; place-items:center;
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4 55%, #22c55e);
+      box-shadow: var(--shadow);
+      color:white; font-weight:800; letter-spacing:.5px;
+    }
+    h1{ margin:0; font-size: clamp(20px, 4vw, 30px); font-weight:800; }
+    .sub{ text-align:center; color:var(--muted); margin:4px auto 22px; max-width:900px; padding:0 16px }
+    .container{ max-width: 1100px; margin: 0 auto; padding: 0 16px 32px; }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%);
+      border:1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;
+    }
+    .tab{
+      border:1px solid var(--border); color: var(--text);
+      background: #0b1221; padding:10px 14px; border-radius:10px; cursor:pointer;
+      transition: .25s ease; user-select:none;
+    }
+    .tab:hover{ transform: translateY(-1px); border-color:#4b5563 }
+    .tab.active{ background: #0a192f; border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(6,182,212,.35) }
+    .grid{
+      display:grid; gap:16px; grid-template-columns: repeat(12, 1fr);
+    }
+    .col-12{ grid-column: span 12 }
+    .col-6{ grid-column: span 6 }
+    .col-4{ grid-column: span 4 }
+    @media (max-width: 900px){
+      .col-6{ grid-column: span 12 }
+      .col-4{ grid-column: span 12 }
+    }
+    .card{
+      background: var(--card); border:1px solid var(--border); border-radius: 12px; padding:16px;
+      transition: .25s ease; position:relative; overflow:hidden;
+    }
+    .card:hover{ transform: translateY(-2px); border-color:#4b5563 }
+    .card .title{ font-weight:700; margin: 4px 0 6px }
+    .card .desc{ color: var(--muted); font-size: .95rem }
+    .figure{
+      width: 100%; height: 140px; display:grid; place-items:center; margin-bottom:8px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+      border-radius: 10px; border:1px dashed #334155;
+    }
+    .inputs{
+      display:grid; gap:10px; grid-template-columns: repeat(12,1fr);
+      margin-top:10px;
+    }
+    label{ font-size:.95rem; color:#cbd5e1 }
+    input, select, button{
+      width: 100%; background:#0b1221; color: var(--text);
+      border:1px solid var(--border); border-radius:10px; padding:10px 12px;
+      outline:none; transition:.2s;
+    }
+    input:focus, select:focus{ border-color: var(--accent) }
+    .btn{
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+      border: none; font-weight:700; cursor:pointer; letter-spacing:.3px;
+    }
+    .btn.secondary{ background: linear-gradient(135deg, #22c55e, #16a34a) }
+    .btn.warn{ background: linear-gradient(135deg, #f59e0b, #eab308) }
+    .btn.ghost{ background: #0b1221; border:1px solid var(--border); }
+    .helper{ color: var(--muted); font-size:.92rem; margin-top:6px }
+    .result{
+      background: linear-gradient(180deg, rgba(34,197,94,.08), rgba(34,197,94,.03));
+      border:1px solid rgba(34,197,94,.3); color:#d1fae5;
+      padding: 14px; border-radius: 12px; margin-top: 12px; white-space: pre-wrap;
+    }
+    .note{ color:#fde68a; background: rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.25); padding:10px; border-radius:10px; margin:10px 0 }
+    .error{ color:#fecaca; background: rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.25); padding:10px; border-radius:10px; margin:10px 0 }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+    .muted{ color: var(--muted) }
+    .spacer{ height:8px }
+    .footer{ text-align:center; color:var(--muted); font-size:.9rem; margin-top:24px }
+    .hidden{ display:none !important }
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; border:1px solid var(--border); color:#a5b4fc; background:#0b1221; font-size:.85rem }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Δ</div>
+    <h1>Calculadora de Triángulos</h1>
+  </header>
+  <div class="sub">
+    Resuelve <b>áreas</b> y <b>alturas</b> de triángulos equiláteros, isósceles y escalenos.
+    Interfaz con figuras, descripciones y pasos guiados.
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Opciones principales">
+        <button id="tab-areas" class="tab active" role="tab" aria-selected="true">1) Calcular ÁREA</button>
+        <button id="tab-alturas" class="tab" role="tab" aria-selected="false">2) Calcular ALTURA</button>
+      </div>
+
+      <!-- === CONTENIDO: ÁREAS === -->
+      <section id="content-areas">
+        <div class="grid">
+          <div class="col-4">
+            <div class="card" id="card-equilatero">
+              <div class="figure" aria-hidden="true">
+                <!-- SVG Equilátero -->
+                <svg width="200" height="120" viewBox="0 0 200 120">
+                  <polygon points="100,10 10,110 190,110" fill="none" stroke="#06b6d4" stroke-width="3"/>
+                  <text x="96" y="25" font-size="12" fill="#9ca3af">l</text>
+                </svg>
+              </div>
+              <div class="title">Triángulo Equilátero</div>
+              <div class="desc">Tres lados iguales. Área: (l² · √3) / 4</div>
+              <div class="inputs">
+                <div class="col-12">
+                  <label for="eq-lado">Medida de un lado (l)</label>
+                  <input type="number" step="any" id="eq-lado" placeholder="Ej: 10" />
+                </div>
+                <div class="col-6">
+                  <label for="eq-unidad">Unidad (opcional)</label>
+                  <input type="text" id="eq-unidad" placeholder="cm, m, in ..." />
+                </div>
+                <div class="col-6">
+                  <label for="eq-dec">Decimales</label>
+                  <input type="number" id="eq-dec" value="4" min="0" max="12" />
+                </div>
+                <div class="col-12">
+                  <button class="btn" id="btn-eq-area">Calcular área</button>
+                </div>
+              </div>
+              <div id="eq-out"></div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div class="card" id="card-isosceles">
+              <div class="figure" aria-hidden="true">
+                <!-- SVG Isósceles -->
+                <svg width="200" height="120" viewBox="0 0 200 120">
+                  <polygon points="100,10 20,110 180,110" fill="none" stroke="#22c55e" stroke-width="3"/>
+                  <line x1="100" y1="10" x2="100" y2="110" stroke="#94a3b8" stroke-dasharray="5,4"/>
+                  <text x="104" y="60" font-size="12" fill="#9ca3af">h</text>
+                </svg>
+              </div>
+              <div class="title">Triángulo Isósceles</div>
+              <div class="desc">Dos lados iguales (“catetos”) y una base. Ingresa exactamente 2 de 3 datos.</div>
+              <div class="note">Combinaciones válidas: (altura + base), (altura + cateto), (base + cateto).</div>
+              <div class="inputs">
+                <div class="col-4">
+                  <label for="iso-altura">Altura (h)</label>
+                  <input type="number" step="any" id="iso-altura" placeholder="Ej: 12" />
+                </div>
+                <div class="col-4">
+                  <label for="iso-base">Base (b)</label>
+                  <input type="number" step="any" id="iso-base" placeholder="Ej: 16" />
+                </div>
+                <div class="col-4">
+                  <label for="iso-cateto">Cateto (lado igual, C)</label>
+                  <input type="number" step="any" id="iso-cateto" placeholder="Ej: 13" />
+                </div>
+                <div class="col-6">
+                  <label for="iso-unidad">Unidad (opcional)</label>
+                  <input type="text" id="iso-unidad" placeholder="cm, m, in ..." />
+                </div>
+                <div class="col-6">
+                  <label for="iso-dec">Decimales</label>
+                  <input type="number" id="iso-dec" value="4" min="0" max="12" />
+                </div>
+                <div class="col-12">
+                  <button class="btn" id="btn-iso-area">Calcular área</button>
+                </div>
+              </div>
+              <div id="iso-out"></div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div class="card" id="card-escaleno">
+              <div class="figure" aria-hidden="true">
+                <!-- SVG Escaleno -->
+                <svg width="200" height="120" viewBox="0 0 200 120">
+                  <polygon points="15,105 120,15 185,105" fill="none" stroke="#a78bfa" stroke-width="3"/>
+                  <text x="60" y="30" font-size="12" fill="#9ca3af">a</text>
+                  <text x="150" y="30" font-size="12" fill="#9ca3af">b</text>
+                  <text x="100" y="115" font-size="12" fill="#9ca3af">c</text>
+                </svg>
+              </div>
+              <div class="title">Triángulo Escaleno</div>
+              <div class="desc">Tres lados distintos. Usa Herón (3 lados) o base + altura.</div>
+
+              <div class="inputs">
+                <div class="col-12">
+                  <label for="esc-modo">Modo de entrada</label>
+                  <select id="esc-modo">
+                    <option value="heron">3 lados (Fórmula de Herón)</option>
+                    <option value="bh2">Base + altura</option>
+                  </select>
+                </div>
+
+                <div class="col-4 esc-heron">
+                  <label for="esc-a">Lado a</label>
+                  <input type="number" step="any" id="esc-a" placeholder="Ej: 7" />
+                </div>
+                <div class="col-4 esc-heron">
+                  <label for="esc-b">Lado b</label>
+                  <input type="number" step="any" id="esc-b" placeholder="Ej: 9" />
+                </div>
+                <div class="col-4 esc-heron">
+                  <label for="esc-c">Lado c</label>
+                  <input type="number" step="any" id="esc-c" placeholder="Ej: 12" />
+                </div>
+
+                <div class="col-6 esc-bh2 hidden">
+                  <label for="esc-base">Base (b)</label>
+                  <input type="number" step="any" id="esc-base" placeholder="Ej: 10" />
+                </div>
+                <div class="col-6 esc-bh2 hidden">
+                  <label for="esc-altura">Altura (h)</label>
+                  <input type="number" step="any" id="esc-altura" placeholder="Ej: 8" />
+                </div>
+
+                <div class="col-6">
+                  <label for="esc-unidad">Unidad (opcional)</label>
+                  <input type="text" id="esc-unidad" placeholder="cm, m, in ..." />
+                </div>
+                <div class="col-6">
+                  <label for="esc-dec">Decimales</label>
+                  <input type="number" id="esc-dec" value="4" min="0" max="12" />
+                </div>
+                <div class="col-12">
+                  <button class="btn" id="btn-esc-area">Calcular área</button>
+                </div>
+              </div>
+
+              <div id="esc-out"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === CONTENIDO: ALTURAS === -->
+      <section id="content-alturas" class="hidden">
+        <div class="grid">
+          <div class="col-12">
+            <div class="card">
+              <div class="title">Elegir tipo de triángulo</div>
+              <div class="row">
+                <label class="pill"><input type="radio" name="alt-tipo" value="rect" checked /> Rectángulo</label>
+                <label class="pill"><input type="radio" name="alt-tipo" value="equil" /> Equilátero</label>
+              </div>
+              <div class="spacer"></div>
+
+              <!-- Rectángulo -->
+              <div id="alt-rect">
+                <div class="desc">Altura de triángulo rectángulo. Pide hipotenusa (C) y base (b). Aplica: C² = h² + b² → h = √(C² − b²).</div>
+                <div class="inputs">
+                  <div class="col-4">
+                    <label for="altR-C">Hipotenusa (C)</label>
+                    <input type="number" step="any" id="altR-C" placeholder="Ej: 13" />
+                  </div>
+                  <div class="col-4">
+                    <label for="altR-b">Base (b)</label>
+                    <input type="number" step="any" id="altR-b" placeholder="Ej: 5" />
+                  </div>
+                  <div class="col-2">
+                    <label for="altR-dec">Decimales</label>
+                    <input type="number" id="altR-dec" value="4" min="0" max="12" />
+                  </div>
+                  <div class="col-2">
+                    <label for="altR-unid">Unidad</label>
+                    <input type="text" id="altR-unid" placeholder="cm" />
+                  </div>
+                  <div class="col-12">
+                    <button class="btn secondary" id="btn-alt-rect">Calcular altura</button>
+                  </div>
+                </div>
+                <div id="altR-out"></div>
+              </div>
+
+              <!-- Equilátero -->
+              <div id="alt-equil" class="hidden">
+                <div class="desc">Altura de triángulo equilátero. Pide el lado (base). Se parte en dos y se aplica: C² = h² + (b/2)² → h = √(C² − (b/2)²) = (√3/2)·b.</div>
+                <div class="inputs">
+                  <div class="col-4">
+                    <label for="altE-b">Base (lado, b)</label>
+                    <input type="number" step="any" id="altE-b" placeholder="Ej: 10" />
+                  </div>
+                  <div class="col-2">
+                    <label for="altE-dec">Decimales</label>
+                    <input type="number" id="altE-dec" value="4" min="0" max="12" />
+                  </div>
+                  <div class="col-2">
+                    <label for="altE-unid">Unidad</label>
+                    <input type="text" id="altE-unid" placeholder="cm" />
+                  </div>
+                  <div class="col-12">
+                    <button class="btn secondary" id="btn-alt-equil">Calcular altura</button>
+                  </div>
+                </div>
+                <div id="altE-out"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        Hecho con ❤️ — Matemática exacta, validaciones y pasos explicados.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Utilidades
+    const $ = (sel) => document.querySelector(sel);
+    const fmt = (x, dec=4) => Number.isFinite(x) ? x.toFixed(dec) : "—";
+    const unitStr = (u, squared=false) => u ? " " + u + (squared ? "²" : "") : "";
+
+    function show(el){ el.classList.remove('hidden'); }
+    function hide(el){ el.classList.add('hidden'); }
+    function clearOut(el){ el.innerHTML = ""; }
+
+    // Tabs
+    const tabAreas = $('#tab-areas');
+    const tabAlturas = $('#tab-alturas');
+    const contentAreas = $('#content-areas');
+    const contentAlturas = $('#content-alturas');
+
+    tabAreas.addEventListener('click', () => {
+      tabAreas.classList.add('active'); tabAreas.setAttribute('aria-selected', 'true');
+      tabAlturas.classList.remove('active'); tabAlturas.setAttribute('aria-selected', 'false');
+      show(contentAreas); hide(contentAlturas);
+    });
+    tabAlturas.addEventListener('click', () => {
+      tabAlturas.classList.add('active'); tabAlturas.setAttribute('aria-selected', 'true');
+      tabAreas.classList.remove('active'); tabAreas.setAttribute('aria-selected', 'false');
+      show(contentAlturas); hide(contentAreas);
+    });
+
+    // ====== ÁREA: Equilátero ======
+    $('#btn-eq-area').addEventListener('click', () => {
+      const l = parseFloat($('#eq-lado').value);
+      const dec = parseInt($('#eq-dec').value || 4);
+      const u  = $('#eq-unidad').value.trim();
+      const out = $('#eq-out'); clearOut(out);
+
+      if(!(l>0)) return out.innerHTML = `<div class="error">Por favor ingresa un lado válido &gt; 0.</div>`;
+
+      const area = (l*l*Math.sqrt(3))/4;
+      out.innerHTML = `
+        <div class="result">
+          <b>Equilátero</b>\n
+          Fórmula: A = (l² · √3) / 4
+          \nA = (${l}² · √3) / 4 = <b>${fmt(area, dec)}${unitStr(u,true)}</b>
+        </div>
+      `;
+    });
+
+    // ====== ÁREA: Isósceles ======
+    $('#btn-iso-area').addEventListener('click', () => {
+      const h = parseFloat($('#iso-altura').value);
+      const b = parseFloat($('#iso-base').value);
+      const C = parseFloat($('#iso-cateto').value); // lado igual
+      const dec = parseInt($('#iso-dec').value || 4);
+      const u  = $('#iso-unidad').value.trim();
+      const out = $('#iso-out'); clearOut(out);
+
+      const hasH = Number.isFinite(h) && h>0;
+      const hasB = Number.isFinite(b) && b>0;
+      const hasC = Number.isFinite(C) && C>0;
+
+      const count = [hasH, hasB, hasC].filter(Boolean).length;
+      if(count !== 2){
+        return out.innerHTML = `<div class="error">Debes ingresar <b>exactamente 2</b> de los 3 valores: altura, base, cateto.</div>`;
+      }
+
+      // Combinación 1: h + b
+      if(hasH && hasB){
+        const area = (b*h)/2;
+        return out.innerHTML = `
+          <div class="result">
+            <b>Isósceles — Combinación 1 (altura + base)</b>\n
+            Fórmula: A = (b · h) / 2
+            \nA = (${b} · ${h}) / 2 = <b>${fmt(area, dec)}${unitStr(u,true)}</b>
+          </div>
+        `;
+      }
+
+      // Combinación 2: h + C  (hallar base con Pitágoras)
+      if(hasH && hasC){
+        const msg = "Hace falta hallar la BASE para aplicar A = (b · h) / 2.\n" +
+                    "¿Deseas continuar? Se usará Pitágoras en uno de los triángulos rectángulos al partir el isósceles por la altura:\n" +
+                    "C² = h² + (b/2)²  ⇒  b = 2·√(C² − h²)";
+        if(!confirm(msg)){
+          // Volver al menú principal (pestaña de Áreas activa)
+          tabAreas.click();
+          return;
+        }
+        if(!(C>h)){
+          return out.innerHTML = `<div class="error">Datos inválidos: para un isósceles, el cateto (lado igual) debe ser mayor que la altura (C &gt; h).</div>`;
+        }
+        const halfBase = Math.sqrt(C*C - h*h);
+        const baseCalc = 2*halfBase;
+        const area = (baseCalc*h)/2;
+        return out.innerHTML = `
+          <div class="result">
+            <b>Isósceles — Combinación 2 (altura + cateto)</b>\n
+            Paso 1 — Base por Pitágoras: C² = h² + (b/2)² ⇒ b = 2·√(C² − h²)\n
+            b = 2·√(${C}² − ${h}²) = <b>${fmt(baseCalc, dec)}${unitStr(u,false)}</b>\n
+            Paso 2 — Área: A = (b · h) / 2 = (${fmt(baseCalc, dec)} · ${h}) / 2 = <b>${fmt(area, dec)}${unitStr(u,true)}</b>
+          </div>
+        `;
+      }
+
+      // Combinación 3: b + C  (hallar altura con Pitágoras)
+      if(hasB && hasC){
+        const msg = "Hace falta hallar la ALTURA para aplicar A = (b · h) / 2.\n" +
+                    "¿Deseas continuar? Se dividirá la base entre 2 y se usará Pitágoras:\n" +
+                    "C² = h² + (b/2)²  ⇒  h = √(C² − (b/2)²)";
+        if(!confirm(msg)){
+          tabAreas.click();
+          return;
+        }
+        const half = b/2;
+        if(!(C>half)){
+          return out.innerHTML = `<div class="error">Datos inválidos: debe cumplirse C &gt; b/2 para un isósceles con base = ${b} y cateto = ${C}.</div>`;
+        }
+        const hCalc = Math.sqrt(C*C - half*half);
+        const area = (b*hCalc)/2;
+        return out.innerHTML = `
+          <div class="result">
+            <b>Isósceles — Combinación 3 (base + cateto)</b>\n
+            Paso 1 — Altura por Pitágoras: C² = h² + (b/2)² ⇒ h = √(C² − (b/2)²)\n
+            h = √(${C}² − (${b}/2)²) = <b>${fmt(hCalc, dec)}${unitStr(u,false)}</b>\n
+            Paso 2 — Área: A = (b · h) / 2 = (${b} · ${fmt(hCalc, dec)}) / 2 = <b>${fmt(area, dec)}${unitStr(u,true)}</b>
+          </div>
+        `;
+      }
+    });
+
+    // ====== ÁREA: Escaleno ======
+    const escModo = $('#esc-modo');
+    escModo.addEventListener('change', () => {
+      const mode = escModo.value;
+      const her = document.querySelectorAll('.esc-heron');
+      const bh2 = document.querySelectorAll('.esc-bh2');
+      if(mode === 'heron'){ her.forEach(show); bh2.forEach(hide); } else { her.forEach(hide); bh2.forEach(show); }
+      clearOut($('#esc-out'));
+    });
+
+    $('#btn-esc-area').addEventListener('click', () => {
+      const mode = escModo.value;
+      const dec = parseInt($('#esc-dec').value || 4);
+      const u = $('#esc-unidad').value.trim();
+      const out = $('#esc-out'); clearOut(out);
+
+      if(mode === 'heron'){
+        const a = parseFloat($('#esc-a').value);
+        const b = parseFloat($('#esc-b').value);
+        const c = parseFloat($('#esc-c').value);
+        if(!(a>0 && b>0 && c>0)){
+          return out.innerHTML = `<div class="error">Ingresa tres lados válidos &gt; 0.</div>`;
+        }
+        // Desigualdad triangular
+        if( !(a+b>c && a+c>b && b+c>a) ){
+          return out.innerHTML = `<div class="error">Los valores no forman un triángulo: se requiere a+b&gt;c, a+c&gt;b y b+c&gt;a.</div>`;
+        }
+        const s = (a+b+c)/2;
+        const area = Math.sqrt(s * (s-a) * (s-b) * (s-c));
+        out.innerHTML = `
+          <div class="result">
+            <b>Escaleno — Herón</b>\n
+            Semiperímetro: s = (a + b + c)/2 = (${a} + ${b} + ${c})/2 = <b>${fmt(s, dec)}${unitStr(u,false)}</b>\n
+            Área: A = √[ s(s−a)(s−b)(s−c) ] = <b>${fmt(area, dec)}${unitStr(u,true)}</b>
+          </div>
+        `;
+      } else {
+        const b = parseFloat($('#esc-base').value);
+        const h = parseFloat($('#esc-altura').value);
+        if(!(b>0 && h>0)){
+          return out.innerHTML = `<div class="error">Ingresa base y altura válidas &gt; 0.</div>`;
+        }
+        const area = (b*h)/2;
+        out.innerHTML = `
+          <div class="result">
+            <b>Escaleno — Base + Altura</b>\n
+            Área: A = (b · h)/2 = (${b} · ${h})/2 = <b>${fmt(area, dec)}${unitStr(u,true)}</b>
+          </div>
+        `;
+      }
+    });
+
+    // ====== ALTURAS ======
+    const altTipoRadios = document.getElementsByName('alt-tipo');
+    const altRect = $('#alt-rect');
+    const altEquil = $('#alt-equil');
+
+    altTipoRadios.forEach(r => r.addEventListener('change', () => {
+      if(document.querySelector('input[name="alt-tipo"]:checked').value === 'rect'){
+        show(altRect); hide(altEquil);
+      } else {
+        hide(altRect); show(altEquil);
+      }
+    }));
+
+    // Altura rectángulo
+    $('#btn-alt-rect').addEventListener('click', () => {
+      const C = parseFloat($('#altR-C').value);
+      const b = parseFloat($('#altR-b').value);
+      const dec = parseInt($('#altR-dec').value || 4);
+      const u = $('#altR-unid').value.trim();
+      const out = $('#altR-out'); clearOut(out);
+
+      if(!(C>0 && b>0)){
+        return out.innerHTML = `<div class="error">Ingresa hipotenusa y base válidas &gt; 0.</div>`;
+      }
+      if(!(C>b)){
+        return out.innerHTML = `<div class="error">Debe cumplirse C &gt; b (la hipotenusa es el lado mayor).</div>`;
+      }
+      const h = Math.sqrt(C*C - b*b);
+      out.innerHTML = `
+        <div class="result">
+          <b>Altura en triángulo rectángulo</b>\n
+          C² = h² + b² ⇒ h = √(C² − b²)\n
+          h = √(${C}² − ${b}²) = <b>${fmt(h, dec)}${unitStr(u,false)}</b>
+        </div>
+      `;
+    });
+
+    // Altura equilátero
+    $('#btn-alt-equil').addEventListener('click', () => {
+      const l = parseFloat($('#altE-b').value);
+      const dec = parseInt($('#altE-dec').value || 4);
+      const u = $('#altE-unid').value.trim();
+      const out = $('#altE-out'); clearOut(out);
+
+      if(!(l>0)){
+        return out.innerHTML = `<div class="error">Ingresa un lado válido &gt; 0.</div>`;
+      }
+      const h = Math.sqrt(l*l - (l/2)*(l/2)); // √(l^2 - (l/2)^2) = (√3/2)·l
+      out.innerHTML = `
+        <div class="result">
+          <b>Altura en triángulo equilátero</b>\n
+          C² = h² + (b/2)² con C = b = l\n
+          h = √(${l}² − (${l}/2)²) = <b>${fmt(h, dec)}${unitStr(u,false)}</b>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
